@@ -1,0 +1,81 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: mlvpn-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+    networks:
+      - mlvpn-net
+    # No exponemos puerto al host por seguridad (solo accesible internamente)
+    environment:
+      - MONGO_INITDB_DATABASE=microlinkvpn
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mlvpn-backend
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+      - DB_NAME=microlinkvpn
+      - JWT_SECRET=${JWT_SECRET}
+    networks:
+      - mlvpn-net
+    # Solo expuesto a la red interna; nginx lo enruta
+    expose:
+      - '8001'
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - REACT_APP_BACKEND_URL=${PUBLIC_URL}
+    container_name: mlvpn-frontend
+    restart: unless-stopped
+    networks:
+      - mlvpn-net
+    expose:
+      - '80'
+
+  nginx:
+    image: nginx:alpine
+    container_name: mlvpn-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      # IMPORTANTE: Si ya tienes algo en 80/443 (otro sitio o reverse proxy)
+      # cambia estos puertos por 8080/8443 y configura tu proxy padre.
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    networks:
+      - mlvpn-net
+
+  certbot:
+    image: certbot/certbot
+    container_name: mlvpn-certbot
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+
+volumes:
+  mongo_data:
+  mongo_config:
+
+networks:
+  mlvpn-net:
+    driver: bridge
