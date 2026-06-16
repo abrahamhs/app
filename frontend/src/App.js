@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import './App.css';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import UseCases from './components/UseCases';
@@ -12,7 +12,9 @@ import OpenVPN from './components/OpenVPN';
 import CTA from './components/CTA';
 import Footer from './components/Footer';
 import AuthDialog from './components/AuthDialog';
-import EvolutionShowcase from './components/EvolutionShowcase';
+import InteractiveMap from './components/InteractiveMap';
+import PlanCalculator from './components/PlanCalculator';
+import LiveActivity from './components/LiveActivity';
 import Dashboard from './pages/Dashboard';
 import ClienteDashboard from './pages/ClienteDashboard';
 import AdminDashboard from './pages/AdminDashboard';
@@ -29,8 +31,9 @@ function Home() {
       <main>
         <Hero />
         <UseCases />
-        <EvolutionShowcase />
+        <InteractiveMap />
         <Features />
+        <PlanCalculator />
         <Pricing />
         <Benefits />
         <OpenVPN />
@@ -40,6 +43,7 @@ function Home() {
       <Footer />
       <Toaster />
       <AuthDialog />
+      <LiveActivity />
     </div>
   );
 }

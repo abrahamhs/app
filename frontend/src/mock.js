@@ -224,27 +224,80 @@ export const benefits = [
   {
     title: 'Garantía Incondicional de 15 Días',
     text: 'Te garantizamos servidores VPN dentro del país, para que puedas obtener una conexión con dirección IP real en Venezuela. Para la banca serás simplemente un venezolano más dentro del país accediendo a sus servicios.',
-    image: 'https://i0.wp.com/www.microlinkvpn.com/wp-content/uploads/2020/11/VenezuelaGarantizado2-300x217-1.png?ssl=1',
-    badge: 'Imagen original — 14 años de confianza',
+    image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHw0fHxvbmxpbmUlMjBiYW5raW5nJTIwbGFwdG9wfGVufDB8fHx8MTc4MTYzNjYyNHww&ixlib=rb-4.1.0&q=85',
   },
   {
     title: 'Configuración en Windows y Android',
     text: 'En menos de 2 minutos te mostramos gráficamente cómo configurar tu computadora, smartphone, tablet o router. Nuestra aplicación VPN Conector en Windows está lista para usar sin complicaciones: la descargas, instalas y en dos clics te conectas.',
-    image: 'https://i0.wp.com/www.microlinkvpn.com/wp-content/uploads/2021/07/app_ovpn_conectado.jpg?ssl=1',
-    badge: 'App OpenVPN — actualizada',
+    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzV8MHwxfHNlYXJjaHwyfHxtb2JpbGUlMjBhcHAlMjBwaG9uZXxlbnwwfHx8fDE3ODE2MzY2MjR8MA&ixlib=rb-4.1.0&q=85',
   },
   {
     title: 'Acceso a Contenido Geo-Restringido',
     text: 'Usa Microlink VPN para asegurarte que sin importar dónde estés, puedas acceder a páginas y contenidos online disponibles solo para residentes en Venezuela. Tendrás control absoluto de tus trámites y gestiones por internet sin intermediarios que pongan en riesgo tus datos.',
-    image: 'https://i1.wp.com/www.microlinkvpn.com/wp-content/uploads/2019/10/bank_secure.png?ssl=1',
-    badge: 'Banca venezolana — acceso seguro',
+    image: 'https://images.unsplash.com/photo-1575540782119-0bf88a2ace17?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHw0fHxDYXJhY2FzJTIwVmVuZXp1ZWxhfGVufDB8fHx8MTc4MTYzNjYyM3ww&ixlib=rb-4.1.0&q=85',
   },
   {
     title: 'Cuidamos de Nuestros Clientes',
     text: 'Ofrecemos soporte técnico los 365 días del año. Respondemos a tus dudas y estamos listos para resolver cualquier incidencia técnica, brindándote la más oportuna solución en cualquier momento.',
-    image: 'https://i2.wp.com/www.microlinkvpn.com/wp-content/uploads/2018/05/host_clustersupport.png?ssl=1',
-    badge: 'Soporte 365 días',
+    image: 'https://images.unsplash.com/photo-1603714228681-b399854b8f80?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHw0fHxjdXN0b21lciUyMHN1cHBvcnQlMjBoZWFkc2V0fGVufDB8fHx8MTc4MTYzNjYyM3ww&ixlib=rb-4.1.0&q=85',
   },
+];
+
+export const venezuelaServers = [
+  { id: 'ccs', name: 'Caracas', code: 'MLV-01-CCS', x: 47, y: 22, load: 64, latency: 28, users: 412, primary: true },
+  { id: 'val', name: 'Valencia', code: 'MLV-02-VAL', x: 38, y: 27, load: 38, latency: 34, users: 184 },
+  { id: 'mcy', name: 'Maracay', code: 'MLV-03-MCY', x: 42, y: 25, load: 22, latency: 31, users: 96 },
+  { id: 'mar', name: 'Maracaibo', code: 'MLV-04-MAR', x: 18, y: 22, load: 51, latency: 42, users: 233 },
+  { id: 'pzo', name: 'Puerto La Cruz', code: 'MLV-05-PZO', x: 67, y: 26, load: 19, latency: 38, users: 71 },
+  { id: 'bar', name: 'Barquisimeto', code: 'MLV-06-BAR', x: 30, y: 31, load: 27, latency: 36, users: 88 },
+];
+
+export const calculatorQuestions = [
+  {
+    id: 'duration',
+    title: '¿Por cuánto tiempo lo necesitas?',
+    subtitle: 'Elige la duración que mejor se adapta a tu uso.',
+    options: [
+      { value: '2', label: '1-2 días', detail: 'Trámite puntual', icon: 'Clock' },
+      { value: '5', label: 'Hasta 5 días', detail: 'Pocos días seguidos', icon: 'Calendar' },
+      { value: '30', label: 'Un mes completo', detail: 'Uso recurrente', icon: 'CalendarDays' },
+      { value: '180', label: '6 meses o más', detail: 'Plan ahorro', icon: 'Repeat' },
+    ],
+  },
+  {
+    id: 'use',
+    title: '¿Para qué lo vas a usar?',
+    subtitle: 'Esto nos ayuda a recomendar la velocidad ideal.',
+    options: [
+      { value: 'banking', label: 'Solo banca y trámites', detail: 'Bajo consumo de datos', icon: 'Banknote' },
+      { value: 'mixed', label: 'Banca + algo de streaming', detail: 'Uso medio', icon: 'Tv' },
+      { value: 'heavy', label: 'Streaming intensivo', detail: 'Alta velocidad', icon: 'Zap' },
+      { value: 'router', label: 'Router/Datáfono', detail: 'Conexión estable', icon: 'Router' },
+    ],
+  },
+  {
+    id: 'devices',
+    title: '¿Cuántos dispositivos?',
+    subtitle: 'Conexiones simultáneas que necesitarás.',
+    options: [
+      { value: '1', label: '1 dispositivo', detail: 'Personal', icon: 'Smartphone' },
+      { value: '2', label: '2 dispositivos', detail: 'PC + móvil', icon: 'Laptop' },
+      { value: '3+', label: '3 o más', detail: 'Familia/equipo', icon: 'Users' },
+    ],
+  },
+];
+
+export const liveActivities = [
+  { name: 'María', city: 'Buenos Aires', plan: 'Prepago 5 Días', flag: '🇦🇷' },
+  { name: 'Carlos', city: 'Madrid', plan: 'Crédito Anual', flag: '🇪🇸' },
+  { name: 'Andrea', city: 'Bogotá', plan: 'Prepago 2 Días', flag: '🇨🇴' },
+  { name: 'José', city: 'Santiago', plan: 'Crédito Semestral', flag: '🇨🇱' },
+  { name: 'Luisa', city: 'Lima', plan: 'Membresía 30 GB', flag: '🇵🇪' },
+  { name: 'Diego', city: 'Ciudad de México', plan: 'Prepago 30 Días', flag: '🇲🇽' },
+  { name: 'Sofía', city: 'Miami', plan: 'Crédito Mensual', flag: '🇺🇸' },
+  { name: 'Pablo', city: 'Guayaquil', plan: 'Prepago 5 Días', flag: '🇪🇨' },
+  { name: 'Camila', city: 'Panamá', plan: 'Prepago 2 Días', flag: '🇵🇦' },
+  { name: 'Ricardo', city: 'São Paulo', plan: 'Crédito Anual', flag: '🇧🇷' },
 ];
 
 export const stats = [

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Download, CheckCircle2, Star } from 'lucide-react';
 import { Button } from './ui/button';
+import IPDetectionCard from './IPDetectionCard';
 
 export default function Hero() {
   return (
@@ -55,59 +56,9 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Right visual: VPN connection card */}
+        {/* Right visual: IP Detection */}
         <div className="lg:col-span-5 relative">
-          <div className="relative mx-auto max-w-md">
-            {/* Decoration */}
-            <div className="absolute -inset-4 bg-gradient-to-tr from-amber-200/40 to-blue-200/40 blur-2xl rounded-3xl" />
-            <div className="relative rounded-3xl bg-white shadow-2xl border border-slate-200 p-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-sm font-semibold text-slate-900">Conectado</span>
-                </div>
-                <span className="text-xs text-slate-500">00:14:32</span>
-              </div>
-
-              <div className="mt-5 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white">
-                <div className="text-xs text-slate-400">Tu IP actual</div>
-                <div className="mt-1 text-2xl font-mono font-bold tracking-tight">186.95.142.21</div>
-                <div className="mt-4 flex items-center gap-2 text-sm">
-                  <span className="text-2xl">🇻🇪</span>
-                  <div>
-                    <div className="font-semibold">Caracas, Venezuela</div>
-                    <div className="text-xs text-slate-400">Servidor MLV-01 · OpenVPN</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <div className="text-[11px] text-slate-500 uppercase tracking-wider">Velocidad</div>
-                  <div className="mt-1 text-lg font-bold text-slate-900">4.0 Mb/s</div>
-                </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <div className="text-[11px] text-slate-500 uppercase tracking-wider">Latencia</div>
-                  <div className="mt-1 text-lg font-bold text-slate-900">28 ms</div>
-                </div>
-              </div>
-
-              <button className="mt-5 w-full h-11 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold transition-colors">
-                Desconectar
-              </button>
-            </div>
-
-            {/* Floating badge */}
-            <div className="absolute -bottom-4 -left-4 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-emerald-100 flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              </div>
-              <div>
-                <div className="text-xs text-slate-500">Banca venezolana</div>
-                <div className="text-sm font-semibold text-slate-900">Acceso permitido</div>
-              </div>
-            </div>
-          </div>
+          <IPDetectionCard />
         </div>
       </div>
     </section>
