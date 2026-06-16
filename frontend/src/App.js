@@ -11,7 +11,10 @@ import Testimonials from './components/Testimonials';
 import OpenVPN from './components/OpenVPN';
 import CTA from './components/CTA';
 import Footer from './components/Footer';
+import AuthDialog from './components/AuthDialog';
+import Dashboard from './pages/Dashboard';
 import { Toaster } from './components/ui/toaster';
+import { AuthProvider } from './context/AuthContext';
 
 function Home() {
   useEffect(() => {
@@ -32,6 +35,7 @@ function Home() {
       </main>
       <Footer />
       <Toaster />
+      <AuthDialog />
     </div>
   );
 }
@@ -39,9 +43,12 @@ function Home() {
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

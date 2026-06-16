@@ -101,3 +101,86 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Reconstruir microlinkvpn.com con look moderno + backend (autenticación JWT, panel de usuario, gestión de credenciales VPN, compra simulada de planes)"
+
+backend:
+  - task: "Auth: register, login, me, profile update, change password"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "JWT-based auth with bcrypt password hashing. Endpoints: POST /api/auth/register, POST /api/auth/login, GET /api/auth/me, PUT /api/auth/profile, POST /api/auth/change-password"
+
+  - task: "Plans: list seeded plans"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "7 plans auto-seeded on startup (3 prepaid, 3 recharge, 1 membership). GET /api/plans"
+
+  - task: "Subscriptions: purchase, list mine, get active"
+    implemented: true
+    working: "NA"
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Purchase generates VPN credentials (mlv-xxx user + 14 char pwd), creates subscription with expiry based on plan duration_days. GET /api/subscriptions, /api/subscriptions/active"
+
+frontend:
+  - task: "Landing page modernized clone of microlinkvpn.com"
+    implemented: true
+    working: true
+    file: "frontend/src/components/*"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: true
+          agent: "main"
+          comment: "Verified visually via screenshot tool"
+
+  - task: "Auth modal + dashboard + pricing integration with backend"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/pages/Dashboard.jsx, frontend/src/context/AuthContext.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Not testing frontend until user confirms"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Auth: register, login, me, profile update, change password"
+    - "Plans: list seeded plans"
+    - "Subscriptions: purchase, list mine, get active"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+agent_communication:
+    - agent: "main"
+      message: "Backend ready with JWT auth, plans seeded at startup, subscription with VPN credential generation. Please test all endpoints including auth flows, plan listing, and full purchase flow. Use Bearer token in Authorization header for protected routes."
