@@ -15,6 +15,8 @@ import AuthDialog from './components/AuthDialog';
 import InteractiveMap from './components/InteractiveMap';
 import PlanCalculator from './components/PlanCalculator';
 import LiveActivity from './components/LiveActivity';
+import FAQ from './components/FAQ';
+import FAQJsonLd from './components/FAQJsonLd';
 import Dashboard from './pages/Dashboard';
 import ClienteDashboard from './pages/ClienteDashboard';
 import AdminDashboard from './pages/AdminDashboard';
@@ -38,12 +40,14 @@ function Home() {
         <Benefits />
         <OpenVPN />
         <Testimonials />
+        <FAQ />
         <CTA />
       </main>
       <Footer />
       <Toaster />
       <AuthDialog />
       <LiveActivity />
+      <FAQJsonLd />
     </div>
   );
 }

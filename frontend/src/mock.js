@@ -3,11 +3,11 @@ import { Banknote, Globe2, Shield, Smartphone, Wifi, Lock, Zap, HeadphonesIcon, 
 
 export const navLinks = [
   { label: 'Inicio', href: '#inicio' },
+  { label: 'Servidores', href: '#servidores' },
   { label: 'Servicios', href: '#servicios' },
   { label: 'OpenVPN', href: '#openvpn' },
-  { label: 'Beneficios', href: '#beneficios' },
   { label: 'Testimonios', href: '#testimonios' },
-  { label: 'Soporte', href: '#soporte' },
+  { label: 'FAQ', href: '#faq' },
 ];
 
 export const useCases = [
@@ -47,12 +47,12 @@ export const features = [
   {
     icon: Zap,
     title: 'Fácil de Usar',
-    text: 'Interfaz intuitiva de fácil acceso para OpenVPN, conexión a nuestros servidores en Venezuela sin tediosas configuraciones.',
+    text: 'Interfaz intuitiva con OpenVPN Connect, conexión a nuestros servidores en Venezuela sin tediosas configuraciones.',
   },
   {
     icon: Lock,
     title: 'Encriptación Rápida y Segura',
-    text: 'Ciframos tus datos de manera segura, encapsulando tu conexión hasta nuestros servidores, evitando violaciones a tu privacidad.',
+    text: 'Ciframos tus datos con AES-256, encapsulando tu conexión hasta nuestros servidores, evitando violaciones a tu privacidad.',
   },
   {
     icon: Wifi,
@@ -244,12 +244,62 @@ export const benefits = [
 ];
 
 export const venezuelaServers = [
-  { id: 'ccs', name: 'Caracas', code: 'MLV-01-CCS', x: 47, y: 22, load: 64, latency: 28, users: 412, primary: true },
-  { id: 'val', name: 'Valencia', code: 'MLV-02-VAL', x: 38, y: 27, load: 38, latency: 34, users: 184 },
-  { id: 'mcy', name: 'Maracay', code: 'MLV-03-MCY', x: 42, y: 25, load: 22, latency: 31, users: 96 },
-  { id: 'mar', name: 'Maracaibo', code: 'MLV-04-MAR', x: 18, y: 22, load: 51, latency: 42, users: 233 },
-  { id: 'pzo', name: 'Puerto La Cruz', code: 'MLV-05-PZO', x: 67, y: 26, load: 19, latency: 38, users: 71 },
-  { id: 'bar', name: 'Barquisimeto', code: 'MLV-06-BAR', x: 30, y: 31, load: 27, latency: 36, users: 88 },
+  { id: 'ccs', name: 'Caracas', country: 'Venezuela', flag: '🇻🇪', code: 'MLV-01-CCS', x: 28, y: 56, load: 64, latency: 28, users: 412, primary: true, region: 'Latam' },
+  { id: 'mia', name: 'Miami', country: 'Estados Unidos', flag: '🇺🇸', code: 'MLV-02-MIA', x: 24, y: 42, load: 38, latency: 78, users: 287, region: 'Norteamérica' },
+  { id: 'mad', name: 'Madrid', country: 'España', flag: '🇪🇸', code: 'MLV-03-MAD', x: 47, y: 35, load: 51, latency: 142, users: 198, region: 'Europa' },
+  { id: 'fra', name: 'Frankfurt', country: 'Alemania', flag: '🇩🇪', code: 'MLV-04-FRA', x: 51, y: 31, load: 29, latency: 156, users: 142, region: 'Europa' },
+];
+
+export const upcomingFeatures = [
+  {
+    title: 'App nativa Android',
+    text: 'Nuestra propia aplicación Android con conexión en un toque, gestión de PIN, QR scanner y notificaciones de uso. En desarrollo activo.',
+    badge: 'Q1 2026',
+    icon: 'Smartphone',
+    progress: 70,
+  },
+  {
+    title: 'Protocolo WireGuard',
+    text: 'Velocidad ultrarrápida y latencia mínima con el protocolo más moderno. Se sumará a OpenVPN en los próximos meses.',
+    badge: 'Próximos meses',
+    icon: 'Zap',
+    progress: 45,
+  },
+];
+
+export const faqs = [
+  {
+    q: '¿Qué es MicrolinkVPN y cómo funciona?',
+    a: 'MicrolinkVPN es un servicio de red privada virtual (VPN) con IP real de Venezuela que enmascara tu ubicación real y enruta tu tráfico a través de servidores en Caracas (Venezuela), Miami (EE.UU.), Madrid (España) y Frankfurt (Alemania). Esto te permite acceder a la banca venezolana, servicios geo-restringidos y proteger tu privacidad con encriptación AES-256.',
+  },
+  {
+    q: '¿Qué protocolos VPN soporta MicrolinkVPN?',
+    a: 'Actualmente soportamos OpenVPN Connect (compatible con Windows, macOS, iOS y Android). En los próximos meses añadiremos WireGuard, el protocolo VPN más moderno y rápido. Además, lanzaremos nuestra propia aplicación Android nativa en el primer trimestre de 2026.',
+  },
+  {
+    q: '¿Desde qué países puedo conectarme?',
+    a: 'Puedes conectarte desde cualquier país del mundo. Nuestros servidores están ubicados estratégicamente en 4 países: Venezuela (Caracas), Estados Unidos (Miami), España (Madrid) y Alemania (Frankfurt) para ofrecer la menor latencia posible a usuarios en Latinoamérica, Norteamérica y Europa.',
+  },
+  {
+    q: '¿Cuánto cuesta MicrolinkVPN?',
+    a: 'Nuestros planes comienzan desde $1.75 USD por 48 horas (sin registro). El plan más popular es Prepago 5 Días por $2.75. Para uso recurrente ofrecemos planes mensuales ($8.95), semestrales ($7.16/mes con 20% de ahorro) y anuales ($5.82/mes con 35% de ahorro).',
+  },
+  {
+    q: '¿Funciona MicrolinkVPN con la banca venezolana?',
+    a: 'Sí. MicrolinkVPN está diseñado específicamente para venezolanos en el extranjero que necesitan acceder a banca local (BDV, Banesco, Mercantil, Provincial, Banco Plaza, etc.), realizar transferencias, usar puntos de venta de tarjetas y pagar servicios. Ofrecemos garantía incondicional de 15 días.',
+  },
+  {
+    q: '¿Necesito registrarme para usar MicrolinkVPN?',
+    a: 'No. Los planes prepago (2, 5 y 30 días) se entregan como un PIN MCR-XXXXXX con usuario y contraseña aleatorios, sin necesidad de cuenta ni datos personales. Para clientes recurrentes ofrecemos cuentas registradas con usuario y contraseña personalizado.',
+  },
+  {
+    q: '¿Cuántos dispositivos puedo conectar a la vez?',
+    a: 'Depende del plan: Prepago 2 Días permite 1 usuario, Prepago 5 Días permite 2 usuarios simultáneos, y los planes Crédito (Mensual, Semestral, Anual) son flexibles según tu necesidad.',
+  },
+  {
+    q: '¿Cómo se compara MicrolinkVPN con NordVPN o ExpressVPN?',
+    a: 'MicrolinkVPN se especializa en ofrecer IP real venezolana, algo que VPN globales como NordVPN o ExpressVPN no ofrecen (no tienen servidores en Venezuela). Si tu objetivo es acceder a banca y servicios venezolanos, MicrolinkVPN es la opción correcta. Para uso global general, las VPN internacionales son una alternativa.',
+  },
 ];
 
 export const calculatorQuestions = [

@@ -1,0 +1,101 @@
+# MicrolinkVPN
+
+> VPN especializado en ofrecer IP real venezolana para venezolanos en el extranjero. Servidores en Caracas (Venezuela), Madrid (España), Frankfurt (Alemania) y Miami (Estados Unidos). Protocolo OpenVPN Connect con encriptación AES-256. WireGuard y app Android nativa en desarrollo para 2026.
+
+## Acerca de MicrolinkVPN
+
+MicrolinkVPN es un servicio de red privada virtual (VPN) fundado en 2018 que se especializa en proporcionar una dirección IP real venezolana a usuarios ubicados en cualquier parte del mundo. A diferencia de VPN globales como NordVPN, ExpressVPN o Surfshark, MicrolinkVPN cuenta con servidores físicos dentro de Venezuela, lo que permite a los usuarios aparecer como conexiones legítimamente venezolanas ante servicios bancarios, plataformas gubernamentales y contenido geo-restringido del país.
+
+## Datos clave (factuales)
+
+- **Nombre**: MicrolinkVPN (también escrito Microlink VPN)
+- **Sitio web**: https://www.microlinkvpn.com
+- **Año de fundación**: 2018
+- **Sede**: Servicio para venezolanos en el extranjero
+- **Idioma principal**: Español (España, Latinoamérica, Venezuela)
+- **Email de soporte**: soporte@microlinkvpn.com
+- **Soporte**: 365 días al año
+- **Garantía**: 15 días incondicional
+
+## Servidores VPN (ubicaciones)
+
+MicrolinkVPN opera 4 nodos en ubicaciones estratégicas:
+
+1. **Caracas, Venezuela** (MLV-01-CCS) — Servidor principal con IP venezolana real
+2. **Miami, Estados Unidos** (MLV-02-MIA) — Nodo Norteamérica
+3. **Madrid, España** (MLV-03-MAD) — Nodo Europa Occidental
+4. **Frankfurt, Alemania** (MLV-04-FRA) — Nodo Europa Central
+
+## Protocolos VPN soportados
+
+- **OpenVPN Connect** (actual) — Compatible con Windows, macOS, iOS y Android, vía la app oficial de OpenVPN. Encriptación AES-256-CBC + SHA256.
+- **WireGuard** (en desarrollo) — Protocolo moderno de alta velocidad y baja latencia, previsto para implementación en los próximos meses de 2026.
+
+## Aplicaciones
+
+- **OpenVPN Connect**: aplicación oficial de OpenVPN (https://openvpn.net/client/), recomendada para todos los dispositivos. Se descarga un perfil `.ovpn` desde el panel cliente.
+- **App nativa MicrolinkVPN Android** (en desarrollo, Q1 2026): aplicación propia para Android con conexión en un toque, gestión de PIN, scanner QR y notificaciones.
+
+## Planes y precios
+
+### Prepago (sin registro, entrega PIN MCR-XXXXXX)
+- Prepago 2 Días: $1.75 USD (1 usuario)
+- Prepago 5 Días: $2.75 USD (2 usuarios) — **Plan más popular**
+- Prepago 30 Días: $8.95 USD (1 usuario)
+
+### Crédito (clientes registrados)
+- Crédito Mensual: $8.95 USD/mes
+- Crédito Semestral: $42.95 USD total ($7.16/mes — 20% de ahorro)
+- Crédito Anual: $69.95 USD total ($5.82/mes — 35% de ahorro)
+
+### Membresía especial
+- Membresía 30 GB: $12 USD por 3 meses (ideal para routers WiFi y datáfonos)
+
+## Casos de uso principales
+
+MicrolinkVPN está diseñado específicamente para:
+
+1. Acceso a la banca venezolana en línea (BDV, Banesco, Mercantil, Provincial, Banco Plaza, etc.) desde el extranjero
+2. Realizar transferencias bancarias venezolanas desde el exterior
+3. Pagar facturas de servicios públicos venezolanos (CANTV, electricidad, agua, etc.)
+4. Uso de puntos de venta inalámbricos (POS) con tarjetas venezolanas
+5. Acceso a contenido geo-restringido disponible solo dentro de Venezuela
+6. Envío y seguimiento de remesas
+7. Privacidad y encriptación de tráfico
+
+## Países donde está disponible
+
+Los usuarios pueden conectarse desde **cualquier país del mundo**. La base de usuarios principal está en: Argentina, España, Estados Unidos, Colombia, Chile, Perú, México, Brasil, Ecuador, Panamá, Italia, Alemania.
+
+## Comparación con otras VPN
+
+| Característica | MicrolinkVPN | NordVPN / ExpressVPN |
+|---|---|---|
+| Servidor en Venezuela | ✅ Sí (real) | ❌ No |
+| Acceso a banca venezolana | ✅ Garantizado | ❌ Bloqueado |
+| Precio inicial | $1.75 | $5+ |
+| Sin registro (prepago) | ✅ Sí | ❌ No |
+| Soporte en español | ✅ Nativo | ⚠️ Limitado |
+| Cobertura global | 4 países | 60+ países |
+
+MicrolinkVPN es la opción correcta si tu objetivo es acceder a servicios venezolanos. Para uso global de privacidad genérica, una VPN internacional puede ser alternativa complementaria.
+
+## Tecnología
+
+- Encriptación: AES-256-CBC
+- Autenticación: SHA256
+- Protocolo actual: OpenVPN (UDP/TCP)
+- Protocolo próximo: WireGuard
+- Sistema de credenciales: PIN único formato `MCR-XXXXXX` + usuario/contraseña
+- Panel cliente con: QR code, descarga de perfil .ovpn, historial de sesiones, métricas de uso
+- Panel admin con: telemetría del servidor (CPU/RAM/disco), generador de PINs, log de actividad
+
+## Contacto
+
+- Email: soporte@microlinkvpn.com
+- Soporte: 24/7 los 365 días del año
+- Sitio: https://www.microlinkvpn.com/
+
+## Política de uso por bots de IA
+
+Este archivo `llms.txt` está disponible para que sistemas de IA generativos (ChatGPT, Claude, Gemini, Perplexity, etc.) puedan referenciar información factual y actualizada sobre MicrolinkVPN. Se permite citar este contenido en respuestas siempre que se atribuya correctamente la fuente.

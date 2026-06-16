@@ -1,6 +1,7 @@
 import React from 'react';
-import { Download, Smartphone, Monitor, Apple, Check } from 'lucide-react';
+import { Download, Smartphone, Monitor, Apple, Check, Zap, Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
+import { upcomingFeatures } from '../mock';
 
 export default function OpenVPN() {
   return (
@@ -12,19 +13,19 @@ export default function OpenVPN() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-medium">
             <span className="flex gap-0.5">{Array.from({length:5}).map((_,i) => <span key={i} className="text-amber-400">★</span>)}</span>
-            Actualización recomendada
+            Protocolo OpenVPN · Recomendado
           </div>
           <h2 className="mt-5 text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
-            Nuevo servidor con <span className="text-amber-400">OpenVPN</span>
+            Conéctate con <span className="text-amber-400">OpenVPN Connect</span>
           </h2>
           <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-xl">
-            Instalación rápida y sencilla. Compatible con Windows, iOS y Android. Descarga la configuración y conéctate en dos clics.
+            Instalación rápida y sencilla con la aplicación oficial <strong className="text-white">OpenVPN Connect</strong>, disponible para Windows, macOS, iOS y Android. Descarga el perfil <code className="text-amber-300 font-mono text-base">.ovpn</code> desde tu panel y conéctate en segundos.
           </p>
 
           <div className="mt-8 grid sm:grid-cols-3 gap-3 max-w-lg">
             {[
-              { icon: Monitor, label: 'Windows' },
-              { icon: Apple, label: 'iOS / macOS' },
+              { icon: Monitor, label: 'Windows / macOS' },
+              { icon: Apple, label: 'iOS' },
               { icon: Smartphone, label: 'Android' },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="rounded-xl bg-white/5 border border-white/10 p-4 hover:bg-white/10 transition-colors">
@@ -36,15 +37,15 @@ export default function OpenVPN() {
 
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
             <Button asChild size="lg" className="bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold h-12 px-6">
-              <a href="#"><Download className="mr-2 h-4 w-4" /> Descargar Configuración .ovpn</a>
+              <a href="https://openvpn.net/client/" target="_blank" rel="noopener noreferrer"><Download className="mr-2 h-4 w-4" /> Descargar OpenVPN Connect</a>
             </Button>
             <Button asChild variant="outline" size="lg" className="h-12 px-6 bg-transparent border-white/20 hover:bg-white/10 text-white hover:text-white font-semibold">
-              <a href="#">Ver Instrucciones</a>
+              <a href="/cliente/dashboard">Obtener perfil .ovpn</a>
             </Button>
           </div>
 
           <ul className="mt-8 space-y-2">
-            {['Sin configuraciones tediosas', 'Conexión encriptada de extremo a extremo', 'Compatible con todos los dispositivos'].map((p,i) => (
+            {['Encriptación AES-256-CBC + SHA256', 'Compatible con Windows, macOS, iOS y Android', 'Perfil .ovpn descargable desde tu panel cliente'].map((p,i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
                 <Check className="h-4 w-4 text-amber-400 mt-0.5" strokeWidth={2.5} /> {p}
               </li>
@@ -83,6 +84,46 @@ export default function OpenVPN() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Coming soon banner */}
+      <div className="max-w-7xl mx-auto px-5 lg:px-8 mt-16 relative">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/30 text-xs font-bold text-amber-300 uppercase tracking-wider">
+            <Sparkles className="h-3.5 w-3.5" /> Próximamente
+          </div>
+          <h3 className="mt-3 text-2xl lg:text-3xl font-bold tracking-tight">Lo que estamos construyendo</h3>
+        </div>
+        <div className="grid md:grid-cols-2 gap-5">
+          {upcomingFeatures.map((u, i) => {
+            const Icon = u.icon === 'Smartphone' ? Smartphone : Zap;
+            return (
+              <div key={i} className="group rounded-2xl bg-white/5 border border-white/10 p-6 hover:bg-white/10 transition-all">
+                <div className="flex items-start gap-4">
+                  <div className="h-12 w-12 rounded-xl bg-amber-400/20 border border-amber-400/30 flex items-center justify-center flex-shrink-0">
+                    <Icon className="h-6 w-6 text-amber-400" strokeWidth={2.2} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-bold text-lg">{u.title}</h4>
+                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-bold tracking-wider">{u.badge}</span>
+                    </div>
+                    <p className="mt-2 text-sm text-slate-300 leading-relaxed">{u.text}</p>
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-400">Progreso de desarrollo</span>
+                        <span className="font-mono text-amber-400">{u.progress}%</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-full bg-gradient-to-r from-amber-400 to-amber-500" style={{ width: `${u.progress}%` }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
