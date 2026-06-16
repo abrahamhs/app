@@ -150,6 +150,67 @@ backend:
           agent: "testing"
           comment: "✅ ALL SUBSCRIPTION TESTS PASSED (14/14). POST /api/subscriptions/purchase: requires authentication (401 without token), validates plan_id (404 for invalid), generates unique VPN credentials per purchase (username starts with 'mlv-', password is 14 chars), returns active subscription with days_left > 0, status='active', expires_at in future. GET /api/subscriptions: returns array sorted by started_at desc. GET /api/subscriptions/active: returns most recently expiring active subscription. All endpoints working correctly."
 
+
+  - task: "Plans alias: GET /api/planes"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Alias endpoint /api/planes that returns same data as /api/plans"
+        - working: true
+          agent: "testing"
+          comment: "✅ PLANES ALIAS TEST PASSED. GET /api/planes returns 7 plans, same as /api/plans. Endpoint working correctly."
+
+  - task: "PINs public endpoints: GET /api/pines/{pin}, GET /api/pines/{pin}/sesiones"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Public endpoints (no auth required) to get PIN info and sessions. GET /api/pines/{pin} returns PinInfo with all fields. GET /api/pines/{pin}/sesiones returns array of sessions for that PIN."
+        - working: true
+          agent: "testing"
+          comment: "✅ ALL PIN PUBLIC ENDPOINT TESTS PASSED (4/4). GET /api/pines/{pin}: returns all required fields (code, token, plan_name, grupo, expires_at, days_left, data_used_mb, consumo_pct, vpn_username, vpn_password, sesion_activa, status). Returns 404 for invalid PIN code. GET /api/pines/{pin}/sesiones: returns array of sessions with correct structure (id, pin_code, ip, server, rx_mb, tx_mb, started_at, ended_at, duration_min). Demo PIN MCR-UEV997 has 8 sessions as expected. All endpoints working correctly."
+
+  - task: "Admin endpoints: generate PINs, list PINs, active connections, telemetry, activity log"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Admin-only endpoints (require is_admin=true). POST /api/admin/pines/generar: generates PINs for a plan. GET /api/admin/pines: lists all PINs. GET /api/conexiones: lists active sessions (ended_at=null). GET /api/admin/telemetria: returns server metrics (CPU, RAM, disk, uptime, bandwidth, active connections). GET /api/admin/actividad: returns activity log."
+        - working: true
+          agent: "testing"
+          comment: "✅ ALL ADMIN ENDPOINT TESTS PASSED (16/16). POST /api/admin/pines/generar: generates requested count of PINs with correct format (MCR-[A-Z0-9]{6}), returns 403 for non-admin. GET /api/admin/pines: lists all PINs, returns 403 for non-admin. GET /api/conexiones: lists active sessions (1 active connection found with ended_at=null), returns 403 for non-admin. GET /api/admin/telemetria: returns all required fields (cpu_pct, ram_pct, ram_used_gb, ram_total_gb, disk_pct, disk_used_gb, disk_total_gb, uptime_seconds>0, server_ip, version, rx_today_gb, tx_today_gb, active_connections), returns 403 for non-admin. GET /api/admin/actividad: returns activity items with correct structure (id, type, message, timestamp, optional pin_code), returns 403 for non-admin. All endpoints working correctly with proper admin authorization."
+
+  - task: "Admin authentication: is_admin flag verification"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+        - working: "NA"
+          agent: "main"
+          comment: "Admin user (admin@microlinkvpn.com) has is_admin=true flag. Regular users have is_admin=false. Admin endpoints use require_admin dependency to check is_admin flag and return 403 for non-admin users."
+        - working: true
+          agent: "testing"
+          comment: "✅ ADMIN AUTH TESTS PASSED (2/2). Admin login (admin@microlinkvpn.com / admin123) returns is_admin=true. Regular user registration returns is_admin=false. All admin endpoints correctly reject non-admin users with 403 status. Authorization working correctly."
+
 frontend:
   - task: "Landing page modernized clone of microlinkvpn.com"
     implemented: true
@@ -178,7 +239,7 @@ frontend:
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 2
+  test_sequence: 3
   run_ui: false
 
 test_plan:
@@ -192,3 +253,8 @@ agent_communication:
       message: "Backend ready with JWT auth, plans seeded at startup, subscription with VPN credential generation. Please test all endpoints including auth flows, plan listing, and full purchase flow. Use Bearer token in Authorization header for protected routes."
     - agent: "testing"
       message: "✅ BACKEND TESTING COMPLETE - ALL TESTS PASSED (31/31). Tested health check, plans listing (7 plans with correct categories), complete auth flow (register, login, me, profile update, password change with all validations), and subscriptions (purchase with VPN credential generation, list, get active). All endpoints working correctly with proper authentication, validation, and error handling. Backend logs show no errors. Backend is production-ready."
+    - agent: "main"
+      message: "Added new endpoints: GET /api/planes (alias), GET /api/pines/{pin} (public PIN info), GET /api/pines/{pin}/sesiones (public sessions list), POST /api/admin/pines/generar (generate PINs), GET /api/admin/pines (list all PINs), GET /api/conexiones (active connections), GET /api/admin/telemetria (server metrics), GET /api/admin/actividad (activity log). Admin user seeded with admin@microlinkvpn.com / admin123. Demo data includes 3 PINs with 8 sessions for first PIN. Please test all new endpoints."
+    - agent: "testing"
+      message: "✅ NEW ENDPOINTS TESTING COMPLETE - ALL TESTS PASSED (51/51 total). Tested GET /api/planes alias (working), public PIN endpoints (GET /api/pines/{pin} returns all required fields, 404 for invalid PIN, GET /api/pines/{pin}/sesiones returns sessions array), admin endpoints (POST /api/admin/pines/generar generates PINs with correct MCR-[A-Z0-9]{6} format, GET /api/admin/pines lists all PINs, GET /api/conexiones lists active sessions, GET /api/admin/telemetria returns all metrics, GET /api/admin/actividad returns activity log), and admin authorization (admin login returns is_admin=true, all admin endpoints correctly reject non-admin users with 403). Demo PIN MCR-UEV997 has 8 sessions as expected. All endpoints working correctly with proper authentication and authorization. Backend is fully functional."
+

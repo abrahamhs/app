@@ -224,22 +224,26 @@ export const benefits = [
   {
     title: 'Garantía Incondicional de 15 Días',
     text: 'Te garantizamos servidores VPN dentro del país, para que puedas obtener una conexión con dirección IP real en Venezuela. Para la banca serás simplemente un venezolano más dentro del país accediendo a sus servicios.',
-    image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzV8MHwxfHNlYXJjaHw0fHxvbmxpbmUlMjBiYW5raW5nJTIwbGFwdG9wfGVufDB8fHx8MTc4MTYxOTQ2MXww&ixlib=rb-4.1.0&q=85',
+    image: 'https://i0.wp.com/www.microlinkvpn.com/wp-content/uploads/2020/11/VenezuelaGarantizado2-300x217-1.png?ssl=1',
+    badge: 'Imagen original — 14 años de confianza',
   },
   {
     title: 'Configuración en Windows y Android',
     text: 'En menos de 2 minutos te mostramos gráficamente cómo configurar tu computadora, smartphone, tablet o router. Nuestra aplicación VPN Conector en Windows está lista para usar sin complicaciones: la descargas, instalas y en dos clics te conectas.',
-    image: 'https://images.unsplash.com/photo-1695668548342-c0c1ad479aee?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwxfHxzZXJ2ZXIlMjBzZWN1cml0eXxlbnwwfHx8fDE3ODE2MTk0NjF8MA&ixlib=rb-4.1.0&q=85',
+    image: 'https://i0.wp.com/www.microlinkvpn.com/wp-content/uploads/2021/07/app_ovpn_conectado.jpg?ssl=1',
+    badge: 'App OpenVPN — actualizada',
   },
   {
     title: 'Acceso a Contenido Geo-Restringido',
     text: 'Usa Microlink VPN para asegurarte que sin importar dónde estés, puedas acceder a páginas y contenidos online disponibles solo para residentes en Venezuela. Tendrás control absoluto de tus trámites y gestiones por internet sin intermediarios que pongan en riesgo tus datos.',
-    image: 'https://images.unsplash.com/photo-1780087899603-0e4e248415da?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTF8MHwxfHNlYXJjaHwxfHxDYXJhY2FzJTIwc2t5bGluZXxlbnwwfHx8fDE3ODE2MTk0NjF8MA&ixlib=rb-4.1.0&q=85',
+    image: 'https://i1.wp.com/www.microlinkvpn.com/wp-content/uploads/2019/10/bank_secure.png?ssl=1',
+    badge: 'Banca venezolana — acceso seguro',
   },
   {
     title: 'Cuidamos de Nuestros Clientes',
     text: 'Ofrecemos soporte técnico los 365 días del año. Respondemos a tus dudas y estamos listos para resolver cualquier incidencia técnica, brindándote la más oportuna solución en cualquier momento.',
-    image: 'https://images.pexels.com/photos/8867631/pexels-photo-8867631.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+    image: 'https://i2.wp.com/www.microlinkvpn.com/wp-content/uploads/2018/05/host_clustersupport.png?ssl=1',
+    badge: 'Soporte 365 días',
   },
 ];
 

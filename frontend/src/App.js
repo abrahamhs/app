@@ -12,7 +12,10 @@ import OpenVPN from './components/OpenVPN';
 import CTA from './components/CTA';
 import Footer from './components/Footer';
 import AuthDialog from './components/AuthDialog';
+import EvolutionShowcase from './components/EvolutionShowcase';
 import Dashboard from './pages/Dashboard';
+import ClienteDashboard from './pages/ClienteDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 import { Toaster } from './components/ui/toaster';
 import { AuthProvider } from './context/AuthContext';
 
@@ -26,6 +29,7 @@ function Home() {
       <main>
         <Hero />
         <UseCases />
+        <EvolutionShowcase />
         <Features />
         <Pricing />
         <Benefits />
@@ -47,6 +51,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/cliente/dashboard" element={<ClienteDashboard />} />
+          <Route path="/admin/admin-core" element={<AdminDashboard />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

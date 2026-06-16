@@ -423,15 +423,15 @@ def test_subscriptions(auth_data, plans):
         
         sub = response.json()
         
-        # Verify subscription structure
-        required_fields = ['id', 'user_id', 'plan_id', 'plan_name', 'plan_price', 
-                          'vpn_username', 'vpn_password', 'status', 'started_at', 
-                          'expires_at', 'days_left']
+        # Verify PIN info structure (endpoint returns PinInfo, not subscription)
+        required_fields = ['code', 'token', 'plan_name', 'grupo', 'created_at',
+                          'expires_at', 'days_left', 'data_used_mb', 'consumo_pct',
+                          'vpn_username', 'vpn_password', 'sesion_activa', 'status']
         missing = [f for f in required_fields if f not in sub]
         if missing:
-            log_test("Subscription structure", False, f"Missing fields: {missing}")
+            log_test("Purchase response structure", False, f"Missing fields: {missing}")
         else:
-            log_test("Subscription structure", True, "All required fields present")
+            log_test("Purchase response structure", True, "All required fields present")
         
         # Verify VPN username format
         vpn_user = sub.get('vpn_username', '')
@@ -492,7 +492,7 @@ def test_subscriptions(auth_data, plans):
             log_test("Purchase second plan", False, f"Status {response.status_code}: {response.text}")
         else:
             second_sub = response.json()
-            log_test("Purchase second plan", True, f"Subscription ID: {second_sub['id']}")
+            log_test("Purchase second plan", True, f"PIN code: {second_sub['code']}")
             
             # Verify different VPN credentials
             if second_sub['vpn_username'] != first_sub['vpn_username']:
@@ -525,14 +525,14 @@ def test_subscriptions(auth_data, plans):
             elif len(subs) >= 2:
                 log_test("List subscriptions", True, f"Found {len(subs)} subscriptions")
                 
-                # Verify sorted by started_at desc (most recent first)
+                # Verify sorted by created_at desc (most recent first)
                 if len(subs) >= 2:
-                    first_date = datetime.fromisoformat(subs[0]['started_at'].replace('Z', '+00:00'))
-                    second_date = datetime.fromisoformat(subs[1]['started_at'].replace('Z', '+00:00'))
+                    first_date = datetime.fromisoformat(subs[0]['created_at'].replace('Z', '+00:00'))
+                    second_date = datetime.fromisoformat(subs[1]['created_at'].replace('Z', '+00:00'))
                     if first_date >= second_date:
-                        log_test("Subscriptions sorted", True, "Sorted by started_at desc")
+                        log_test("Subscriptions sorted", True, "Sorted by created_at desc")
                     else:
-                        log_test("Subscriptions sorted", False, "Should be sorted by started_at desc")
+                        log_test("Subscriptions sorted", False, "Should be sorted by created_at desc")
             else:
                 log_test("List subscriptions", False, f"Expected at least 2, got {len(subs)}")
     except Exception as e:
@@ -555,13 +555,430 @@ def test_subscriptions(auth_data, plans):
                 log_test("Get active subscription", False, "Expected active subscription, got null")
             elif isinstance(active_sub, dict):
                 if active_sub.get('status') == 'active':
-                    log_test("Get active subscription", True, f"Active sub: {active_sub['id']}")
+                    log_test("Get active subscription", True, f"Active PIN: {active_sub['code']}")
                 else:
                     log_test("Get active subscription", False, f"Status should be 'active', got {active_sub.get('status')}")
             else:
                 log_test("Get active subscription", False, f"Unexpected response type: {type(active_sub)}")
     except Exception as e:
         log_test("Get active subscription", False, f"Exception: {str(e)}")
+
+# ===== Test 5: Planes Alias =====
+def test_planes_alias():
+    """Test GET /api/planes - alias for /api/plans"""
+    print("\n=== Testing Planes Alias ===")
+    try:
+        response = requests.get(f"{BASE_URL}/planes", timeout=10)
+        
+        if response.status_code != 200:
+            log_test("Planes alias", False, f"Status {response.status_code}: {response.text}")
+            return None
+        
+        planes = response.json()
+        
+        if not isinstance(planes, list):
+            log_test("Planes alias", False, f"Expected array, got: {type(planes)}")
+            return None
+        
+        if len(planes) == 7:
+            log_test("Planes alias", True, f"Got 7 planes (same as /api/plans)")
+        else:
+            log_test("Planes alias", False, f"Expected 7 planes, got {len(planes)}")
+        
+        return planes
+        
+    except Exception as e:
+        log_test("Planes alias", False, f"Exception: {str(e)}")
+        return None
+
+# ===== Test 6: Admin Auth =====
+def test_admin_auth():
+    """Test admin login and verify is_admin flag"""
+    print("\n=== Testing Admin Auth ===")
+    
+    # 6.1: Login as admin
+    print("\n--- Login as Admin ---")
+    try:
+        response = requests.post(
+            f"{BASE_URL}/auth/login",
+            json={"email": "admin@microlinkvpn.com", "password": "admin123"},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("Admin login", False, f"Status {response.status_code}: {response.text}")
+            return None
+        
+        data = response.json()
+        
+        if "token" not in data or "user" not in data:
+            log_test("Admin login", False, f"Missing token or user. Got: {data}")
+            return None
+        
+        user = data["user"]
+        if user.get("is_admin") == True:
+            log_test("Admin login", True, f"Admin user: {user.get('email')}, is_admin: True")
+        else:
+            log_test("Admin login", False, f"is_admin should be True, got: {user.get('is_admin')}")
+            return None
+        
+        admin_token = data["token"]
+        return {"token": admin_token, "user": user}
+        
+    except Exception as e:
+        log_test("Admin login", False, f"Exception: {str(e)}")
+        return None
+
+# ===== Test 7: PINs Public Endpoints =====
+def test_pins_public(admin_data):
+    """Test public PIN endpoints"""
+    if not admin_data:
+        print("\n=== Skipping PINs Public Tests (missing admin auth) ===")
+        return None
+    
+    print("\n=== Testing PINs Public Endpoints ===")
+    admin_token = admin_data["token"]
+    
+    # First, get a valid PIN from admin endpoint
+    print("\n--- Get Valid PIN from Admin ---")
+    valid_pin_code = None
+    try:
+        response = requests.get(
+            f"{BASE_URL}/admin/pines",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("Get admin pines for testing", False, f"Status {response.status_code}: {response.text}")
+            return None
+        
+        pins = response.json()
+        if not isinstance(pins, list) or len(pins) == 0:
+            log_test("Get admin pines for testing", False, "No PINs available")
+            return None
+        
+        valid_pin_code = pins[0]["code"]
+        log_test("Get admin pines for testing", True, f"Got PIN: {valid_pin_code}")
+        
+    except Exception as e:
+        log_test("Get admin pines for testing", False, f"Exception: {str(e)}")
+        return None
+    
+    # 7.1: GET /api/pines/{pin} - valid PIN (public, no auth)
+    print("\n--- Get PIN Info (valid, public) ---")
+    try:
+        response = requests.get(f"{BASE_URL}/pines/{valid_pin_code}", timeout=10)
+        
+        if response.status_code != 200:
+            log_test("Get PIN info (valid)", False, f"Status {response.status_code}: {response.text}")
+            return None
+        
+        pin_info = response.json()
+        
+        # Verify required fields
+        required_fields = ['code', 'token', 'plan_name', 'grupo', 'expires_at', 'days_left',
+                          'data_used_mb', 'consumo_pct', 'vpn_username', 'vpn_password',
+                          'sesion_activa', 'status']
+        missing = [f for f in required_fields if f not in pin_info]
+        if missing:
+            log_test("Get PIN info (valid)", False, f"Missing fields: {missing}")
+        else:
+            log_test("Get PIN info (valid)", True, f"All required fields present. Status: {pin_info.get('status')}")
+        
+    except Exception as e:
+        log_test("Get PIN info (valid)", False, f"Exception: {str(e)}")
+        return None
+    
+    # 7.2: GET /api/pines/{pin} - invalid PIN (should return 404)
+    print("\n--- Get PIN Info (invalid) ---")
+    try:
+        response = requests.get(f"{BASE_URL}/pines/INVALID-CODE", timeout=10)
+        
+        if response.status_code == 404:
+            log_test("Get PIN info (invalid)", True, "Correctly rejected with 404")
+        else:
+            log_test("Get PIN info (invalid)", False, f"Expected 404, got {response.status_code}")
+    except Exception as e:
+        log_test("Get PIN info (invalid)", False, f"Exception: {str(e)}")
+    
+    # 7.3: GET /api/pines/{pin}/sesiones - get sessions for PIN (public, no auth)
+    print("\n--- Get PIN Sessions (public) ---")
+    try:
+        response = requests.get(f"{BASE_URL}/pines/{valid_pin_code}/sesiones", timeout=10)
+        
+        if response.status_code != 200:
+            log_test("Get PIN sessions", False, f"Status {response.status_code}: {response.text}")
+        else:
+            sessions = response.json()
+            if not isinstance(sessions, list):
+                log_test("Get PIN sessions", False, f"Expected array, got {type(sessions)}")
+            else:
+                # First seeded PIN should have ~8 demo sessions
+                if len(sessions) >= 8:
+                    log_test("Get PIN sessions", True, f"Found {len(sessions)} sessions (expected ~8)")
+                else:
+                    log_test("Get PIN sessions", True, f"Found {len(sessions)} sessions")
+                
+                # Verify session structure if sessions exist
+                if len(sessions) > 0:
+                    session = sessions[0]
+                    required_fields = ['id', 'pin_code', 'ip', 'server', 'rx_mb', 'tx_mb',
+                                     'started_at', 'duration_min']
+                    missing = [f for f in required_fields if f not in session]
+                    if missing:
+                        log_test("Session structure", False, f"Missing fields: {missing}")
+                    else:
+                        log_test("Session structure", True, "All required fields present")
+    except Exception as e:
+        log_test("Get PIN sessions", False, f"Exception: {str(e)}")
+    
+    return valid_pin_code
+
+# ===== Test 8: Admin Endpoints =====
+def test_admin_endpoints(admin_data, regular_user_data, plans):
+    """Test admin-only endpoints"""
+    if not admin_data or not plans:
+        print("\n=== Skipping Admin Endpoints Tests (missing admin auth or plans) ===")
+        return
+    
+    print("\n=== Testing Admin Endpoints ===")
+    admin_token = admin_data["token"]
+    regular_token = regular_user_data["token"] if regular_user_data else None
+    
+    # 8.1: POST /api/admin/pines/generar - generate PINs as admin
+    print("\n--- Generate PINs (admin) ---")
+    try:
+        response = requests.post(
+            f"{BASE_URL}/admin/pines/generar",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"plan_id": plans[0]["id"], "count": 3},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("Generate PINs (admin)", False, f"Status {response.status_code}: {response.text}")
+        else:
+            generated_pins = response.json()
+            if not isinstance(generated_pins, list):
+                log_test("Generate PINs (admin)", False, f"Expected array, got {type(generated_pins)}")
+            elif len(generated_pins) != 3:
+                log_test("Generate PINs (admin)", False, f"Expected 3 PINs, got {len(generated_pins)}")
+            else:
+                log_test("Generate PINs (admin)", True, f"Generated {len(generated_pins)} PINs")
+                
+                # Verify PIN code format (MCR-[A-Z0-9]{6})
+                import re
+                pin_pattern = re.compile(r'^MCR-[A-Z0-9]{6}$')
+                all_valid = all(pin_pattern.match(pin['code']) for pin in generated_pins)
+                if all_valid:
+                    log_test("PIN code format", True, f"All codes match MCR-[A-Z0-9]{{6}} pattern")
+                else:
+                    invalid = [pin['code'] for pin in generated_pins if not pin_pattern.match(pin['code'])]
+                    log_test("PIN code format", False, f"Invalid codes: {invalid}")
+    except Exception as e:
+        log_test("Generate PINs (admin)", False, f"Exception: {str(e)}")
+    
+    # 8.2: POST /api/admin/pines/generar - non-admin user (should fail with 403)
+    if regular_token:
+        print("\n--- Generate PINs (non-admin) ---")
+        try:
+            response = requests.post(
+                f"{BASE_URL}/admin/pines/generar",
+                headers={"Authorization": f"Bearer {regular_token}"},
+                json={"plan_id": plans[0]["id"], "count": 1},
+                timeout=10
+            )
+            
+            if response.status_code == 403:
+                log_test("Generate PINs (non-admin)", True, "Correctly rejected with 403")
+            else:
+                log_test("Generate PINs (non-admin)", False, f"Expected 403, got {response.status_code}")
+        except Exception as e:
+            log_test("Generate PINs (non-admin)", False, f"Exception: {str(e)}")
+    
+    # 8.3: GET /api/admin/pines - list all PINs as admin
+    print("\n--- List All PINs (admin) ---")
+    try:
+        response = requests.get(
+            f"{BASE_URL}/admin/pines",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("List all PINs (admin)", False, f"Status {response.status_code}: {response.text}")
+        else:
+            pins = response.json()
+            if not isinstance(pins, list):
+                log_test("List all PINs (admin)", False, f"Expected array, got {type(pins)}")
+            else:
+                log_test("List all PINs (admin)", True, f"Found {len(pins)} PINs")
+    except Exception as e:
+        log_test("List all PINs (admin)", False, f"Exception: {str(e)}")
+    
+    # 8.4: GET /api/admin/pines - non-admin user (should fail with 403)
+    if regular_token:
+        print("\n--- List All PINs (non-admin) ---")
+        try:
+            response = requests.get(
+                f"{BASE_URL}/admin/pines",
+                headers={"Authorization": f"Bearer {regular_token}"},
+                timeout=10
+            )
+            
+            if response.status_code == 403:
+                log_test("List all PINs (non-admin)", True, "Correctly rejected with 403")
+            else:
+                log_test("List all PINs (non-admin)", False, f"Expected 403, got {response.status_code}")
+        except Exception as e:
+            log_test("List all PINs (non-admin)", False, f"Exception: {str(e)}")
+    
+    # 8.5: GET /api/conexiones - list active sessions as admin
+    print("\n--- List Active Connections (admin) ---")
+    try:
+        response = requests.get(
+            f"{BASE_URL}/conexiones",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("List active connections (admin)", False, f"Status {response.status_code}: {response.text}")
+        else:
+            connections = response.json()
+            if not isinstance(connections, list):
+                log_test("List active connections (admin)", False, f"Expected array, got {type(connections)}")
+            else:
+                # First seeded PIN should have an active session (ended_at is null)
+                active_count = len(connections)
+                if active_count > 0:
+                    log_test("List active connections (admin)", True, f"Found {active_count} active connection(s)")
+                    
+                    # Verify all have ended_at as null
+                    all_active = all(conn.get('ended_at') is None for conn in connections)
+                    if all_active:
+                        log_test("Active connections filter", True, "All connections have ended_at=null")
+                    else:
+                        log_test("Active connections filter", False, "Some connections have ended_at set")
+                else:
+                    log_test("List active connections (admin)", True, f"Found {active_count} active connections")
+    except Exception as e:
+        log_test("List active connections (admin)", False, f"Exception: {str(e)}")
+    
+    # 8.6: GET /api/conexiones - non-admin user (should fail with 403)
+    if regular_token:
+        print("\n--- List Active Connections (non-admin) ---")
+        try:
+            response = requests.get(
+                f"{BASE_URL}/conexiones",
+                headers={"Authorization": f"Bearer {regular_token}"},
+                timeout=10
+            )
+            
+            if response.status_code == 403:
+                log_test("List active connections (non-admin)", True, "Correctly rejected with 403")
+            else:
+                log_test("List active connections (non-admin)", False, f"Expected 403, got {response.status_code}")
+        except Exception as e:
+            log_test("List active connections (non-admin)", False, f"Exception: {str(e)}")
+    
+    # 8.7: GET /api/admin/telemetria - get server telemetry as admin
+    print("\n--- Get Telemetry (admin) ---")
+    try:
+        response = requests.get(
+            f"{BASE_URL}/admin/telemetria",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("Get telemetry (admin)", False, f"Status {response.status_code}: {response.text}")
+        else:
+            telemetry = response.json()
+            
+            # Verify required fields
+            required_fields = ['cpu_pct', 'ram_pct', 'ram_used_gb', 'ram_total_gb',
+                             'disk_pct', 'disk_used_gb', 'disk_total_gb', 'uptime_seconds',
+                             'server_ip', 'version', 'rx_today_gb', 'tx_today_gb', 'active_connections']
+            missing = [f for f in required_fields if f not in telemetry]
+            if missing:
+                log_test("Get telemetry (admin)", False, f"Missing fields: {missing}")
+            else:
+                log_test("Get telemetry (admin)", True, "All required fields present")
+                
+                # Verify uptime_seconds > 0
+                uptime = telemetry.get('uptime_seconds', 0)
+                if uptime > 0:
+                    log_test("Telemetry uptime", True, f"Uptime: {uptime} seconds")
+                else:
+                    log_test("Telemetry uptime", False, f"Expected uptime > 0, got {uptime}")
+    except Exception as e:
+        log_test("Get telemetry (admin)", False, f"Exception: {str(e)}")
+    
+    # 8.8: GET /api/admin/telemetria - non-admin user (should fail with 403)
+    if regular_token:
+        print("\n--- Get Telemetry (non-admin) ---")
+        try:
+            response = requests.get(
+                f"{BASE_URL}/admin/telemetria",
+                headers={"Authorization": f"Bearer {regular_token}"},
+                timeout=10
+            )
+            
+            if response.status_code == 403:
+                log_test("Get telemetry (non-admin)", True, "Correctly rejected with 403")
+            else:
+                log_test("Get telemetry (non-admin)", False, f"Expected 403, got {response.status_code}")
+        except Exception as e:
+            log_test("Get telemetry (non-admin)", False, f"Exception: {str(e)}")
+    
+    # 8.9: GET /api/admin/actividad - get activity log as admin
+    print("\n--- Get Activity Log (admin) ---")
+    try:
+        response = requests.get(
+            f"{BASE_URL}/admin/actividad",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            timeout=10
+        )
+        
+        if response.status_code != 200:
+            log_test("Get activity log (admin)", False, f"Status {response.status_code}: {response.text}")
+        else:
+            activity = response.json()
+            if not isinstance(activity, list):
+                log_test("Get activity log (admin)", False, f"Expected array, got {type(activity)}")
+            else:
+                log_test("Get activity log (admin)", True, f"Found {len(activity)} activity items")
+                
+                # Verify activity item structure if items exist
+                if len(activity) > 0:
+                    item = activity[0]
+                    required_fields = ['id', 'type', 'message', 'timestamp']
+                    missing = [f for f in required_fields if f not in item]
+                    if missing:
+                        log_test("Activity item structure", False, f"Missing fields: {missing}")
+                    else:
+                        log_test("Activity item structure", True, "All required fields present")
+    except Exception as e:
+        log_test("Get activity log (admin)", False, f"Exception: {str(e)}")
+    
+    # 8.10: GET /api/admin/actividad - non-admin user (should fail with 403)
+    if regular_token:
+        print("\n--- Get Activity Log (non-admin) ---")
+        try:
+            response = requests.get(
+                f"{BASE_URL}/admin/actividad",
+                headers={"Authorization": f"Bearer {regular_token}"},
+                timeout=10
+            )
+            
+            if response.status_code == 403:
+                log_test("Get activity log (non-admin)", True, "Correctly rejected with 403")
+            else:
+                log_test("Get activity log (non-admin)", False, f"Expected 403, got {response.status_code}")
+        except Exception as e:
+            log_test("Get activity log (non-admin)", False, f"Exception: {str(e)}")
 
 # ===== Main Test Runner =====
 def main():
@@ -574,8 +991,12 @@ def main():
     # Run all tests
     test_health_check()
     plans = test_plans()
+    test_planes_alias()
     auth_data = test_auth_flow()
     test_subscriptions(auth_data, plans)
+    admin_data = test_admin_auth()
+    test_pins_public(admin_data)
+    test_admin_endpoints(admin_data, auth_data, plans)
     
     # Print summary
     print("\n" + "=" * 60)

@@ -27,8 +27,13 @@ export default function Benefits() {
                 </div>
                 <div className="relative">
                   <div className="absolute -inset-3 bg-gradient-to-tr from-amber-100 to-blue-100 rounded-3xl blur-xl opacity-70" />
-                  <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-slate-200 shadow-xl bg-slate-100">
-                    <img src={b.image} alt={b.title} className="absolute inset-0 w-full h-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" />
+                  <div className="relative aspect-[4/3] rounded-3xl overflow-hidden border border-slate-200 shadow-xl bg-white">
+                    <img src={b.image} alt={b.title} className="absolute inset-0 w-full h-full object-contain p-6 hover:scale-105 transition-transform duration-700" loading="lazy" />
+                    {b.badge && (
+                      <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur border border-slate-200 text-[11px] font-semibold text-slate-700 shadow-sm">
+                        {b.badge}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
