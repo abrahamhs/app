@@ -6,8 +6,8 @@ export const navLinks = [
   { label: 'Servidores', href: '#servidores' },
   { label: 'Servicios', href: '#servicios' },
   { label: 'OpenVPN', href: '#openvpn' },
-  { label: 'Testimonios', href: '#testimonios' },
   { label: 'FAQ', href: '#faq' },
+  { label: 'Contacto', href: '/contacto' },
 ];
 
 export const useCases = [
@@ -299,6 +299,10 @@ export const faqs = [
   {
     q: '¿Cómo se compara MicrolinkVPN con NordVPN o ExpressVPN?',
     a: 'MicrolinkVPN se especializa en ofrecer IP real venezolana, algo que VPN globales como NordVPN o ExpressVPN no ofrecen (no tienen servidores en Venezuela). Si tu objetivo es acceder a banca y servicios venezolanos, MicrolinkVPN es la opción correcta. Para uso global general, las VPN internacionales son una alternativa.',
+  },
+  {
+    q: '¿Cómo contacto al soporte de MicrolinkVPN?',
+    a: 'Puedes contactarnos a través del formulario de contacto en /contacto. No publicamos correos directos para evitar spam, pero respondemos en menos de 24 horas, los 365 días del año. Si ya tienes un PIN activo, también puedes revisar el estado de tu servicio en el panel cliente.',
   },
 ];
 

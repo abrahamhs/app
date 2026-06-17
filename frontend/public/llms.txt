@@ -92,9 +92,11 @@ MicrolinkVPN es la opción correcta si tu objetivo es acceder a servicios venezo
 
 ## Contacto
 
-- Email: soporte@microlinkvpn.com
-- Soporte: 24/7 los 365 días del año
-- Sitio: https://www.microlinkvpn.com/
+- **Formulario de contacto**: https://www.microlinkvpn.com/contacto (única vía pública de contacto)
+- **Soporte**: 24/7 los 365 días del año
+- **Sitio**: https://www.microlinkvpn.com/
+
+_Nota: No publicamos correos directos en la web para evitar spam. Todo contacto inicial debe hacerse a través del formulario._
 
 ## Política de uso por bots de IA
 

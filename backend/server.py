@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, BackgroundTasks
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -8,6 +8,9 @@ import logging
 import secrets
 import string
 import random
+import smtplib
+import ssl
+from email.message import EmailMessage
 import time as _time
 from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
@@ -28,6 +31,19 @@ db = client[os.environ.get('DB_NAME', 'microlinkvpn')]
 JWT_SECRET = os.environ.get('JWT_SECRET', 'microlinkvpn-dev-secret-change-me')
 JWT_ALG = 'HS256'
 JWT_EXP_DAYS = 30
+
+# ===== SMTP config =====
+SMTP_HOST = os.environ.get('SMTP_HOST', 'smtp.gmail.com')
+SMTP_PORT = int(os.environ.get('SMTP_PORT', '587'))
+SMTP_USER = os.environ.get('SMTP_USER', '')  # GMAIL_FROM
+SMTP_PASS = os.environ.get('SMTP_PASS', '')  # GMAIL_APP_PASSWORD
+SMTP_FROM = os.environ.get('SMTP_FROM', SMTP_USER)
+SOPORTE_EMAIL = os.environ.get('SOPORTE_EMAIL', 'soporte@microlinkvpn.com')
+
+# Rate limit: IP -> [timestamps]
+_rate_limit_store: dict = {}
+RATE_LIMIT_WINDOW = 3600  # 1 hour
+RATE_LIMIT_MAX = 5
 
 START_TIME = _time.time()
 
@@ -384,6 +400,189 @@ async def list_planes():
     return await list_plans()
 
 
+# ===== Contact form (public, anti-spam) =====
+class ContactIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    email: EmailStr
+    subject: str = Field(min_length=3, max_length=120)
+    message: str = Field(min_length=10, max_length=3000)
+    # Anti-spam
+    captcha_token: str  # signed token from /api/contact/captcha
+    captcha_answer: int
+    elapsed_ms: int  # time the user took to fill form (>=2000)
+    website: Optional[str] = ''  # honeypot (must be empty)
+
+
+class CaptchaOut(BaseModel):
+    token: str
+    question: str
+
+
+def get_client_ip(req: Request) -> str:
+    return req.headers.get('x-forwarded-for', req.client.host if req.client else 'unknown').split(',')[0].strip()
+
+
+def rate_limit_check(ip: str) -> bool:
+    now = _time.time()
+    arr = _rate_limit_store.get(ip, [])
+    arr = [t for t in arr if now - t < RATE_LIMIT_WINDOW]
+    if len(arr) >= RATE_LIMIT_MAX:
+        _rate_limit_store[ip] = arr
+        return False
+    arr.append(now)
+    _rate_limit_store[ip] = arr
+    return True
+
+
+async def get_smtp_config() -> dict:
+    """Load SMTP config from DB (admin-managed), fallback to env vars."""
+    doc = await db.settings.find_one({'_id': 'smtp'})
+    if doc and doc.get('enabled', True):
+        return {
+            'host': doc.get('host') or SMTP_HOST,
+            'port': int(doc.get('port') or SMTP_PORT),
+            'user': doc.get('user') or SMTP_USER,
+            'password': doc.get('password') or SMTP_PASS,
+            'from_email': doc.get('from_email') or doc.get('user') or SMTP_FROM,
+            'to_email': doc.get('to_email') or SOPORTE_EMAIL,
+            'configured': bool(doc.get('user') and doc.get('password')),
+        }
+    return {
+        'host': SMTP_HOST, 'port': SMTP_PORT, 'user': SMTP_USER, 'password': SMTP_PASS,
+        'from_email': SMTP_FROM, 'to_email': SOPORTE_EMAIL,
+        'configured': bool(SMTP_USER and SMTP_PASS),
+    }
+
+
+def send_smtp_sync(cfg: dict, to: str, subject: str, html: str, reply_to: Optional[str] = None) -> tuple[bool, str]:
+    """Sync SMTP send; called via background task."""
+    if not cfg.get('configured'):
+        logger.warning('[SMTP MOCK] No configurado. Mensaje no enviado realmente. To=%s Subject=%s', to, subject)
+        return False, 'SMTP no configurado (modo mock)'
+    try:
+        msg = EmailMessage()
+        msg['Subject'] = subject
+        msg['From'] = cfg['from_email']
+        msg['To'] = to
+        if reply_to:
+            msg['Reply-To'] = reply_to
+        msg.set_content('Tu cliente de email no soporta HTML.')
+        msg.add_alternative(html, subtype='html')
+
+        ctx = ssl.create_default_context()
+        with smtplib.SMTP(cfg['host'], cfg['port'], timeout=15) as s:
+            s.starttls(context=ctx)
+            s.login(cfg['user'], cfg['password'])
+            s.send_message(msg)
+        return True, 'enviado'
+    except Exception as e:
+        logger.error('SMTP send error: %s', e)
+        return False, str(e)
+
+
+async def send_contact_email_bg(cfg: dict, msg_doc: dict):
+    """Background sender."""
+    html = f"""
+    <div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f8fafc;padding:24px'>
+      <div style='background:#0f172a;color:#fbbf24;padding:20px;border-radius:12px 12px 0 0'>
+        <h2 style='margin:0;font-size:18px'>📩 Nuevo mensaje de contacto · MicrolinkVPN</h2>
+      </div>
+      <div style='background:white;padding:24px;border-radius:0 0 12px 12px'>
+        <p><strong>De:</strong> {msg_doc['name']} &lt;{msg_doc['email']}&gt;</p>
+        <p><strong>Asunto:</strong> {msg_doc['subject']}</p>
+        <p><strong>IP:</strong> {msg_doc.get('ip', 'n/a')}</p>
+        <p><strong>Fecha:</strong> {msg_doc['created_at']}</p>
+        <hr style='border:none;border-top:1px solid #e2e8f0;margin:16px 0'/>
+        <div style='white-space:pre-wrap;line-height:1.5;color:#334155'>{msg_doc['message']}</div>
+      </div>
+      <p style='text-align:center;color:#94a3b8;font-size:12px;margin-top:16px'>
+        Responde directamente a este correo para contactar a {msg_doc['name']}.
+      </p>
+    </div>
+    """
+    ok, info = send_smtp_sync(
+        cfg=cfg,
+        to=cfg['to_email'],
+        subject=f"[MicrolinkVPN] {msg_doc['subject']}",
+        html=html,
+        reply_to=msg_doc['email'],
+    )
+    await db.contact_messages.update_one(
+        {'_id': msg_doc['_id']},
+        {'$set': {'email_sent': ok, 'email_status': info, 'email_sent_at': datetime.now(timezone.utc).isoformat()}}
+    )
+
+
+@api.get('/contact/captcha', response_model=CaptchaOut)
+async def contact_captcha():
+    """Genera un captcha matemático simple firmado."""
+    a = random.randint(2, 9)
+    b = random.randint(2, 9)
+    op = random.choice(['+', '-'])
+    if op == '+':
+        answer = a + b
+        question = f"¿Cuánto es {a} + {b}?"
+    else:
+        if b > a:
+            a, b = b, a
+        answer = a - b
+        question = f"¿Cuánto es {a} - {b}?"
+    token = jwt.encode(
+        {'a': answer, 'exp': datetime.now(timezone.utc) + timedelta(minutes=10), 'iat': datetime.now(timezone.utc)},
+        JWT_SECRET, algorithm=JWT_ALG,
+    )
+    return CaptchaOut(token=token, question=question)
+
+
+@api.post('/contact')
+async def submit_contact(body: ContactIn, request: Request, bg: BackgroundTasks):
+    # 1) Honeypot - bots fill hidden field
+    if body.website and body.website.strip():
+        logger.warning('[anti-spam] honeypot tripped from %s', get_client_ip(request))
+        # Pretend success to fool bots
+        return {'ok': True}
+
+    # 2) Time-trap - must take >= 2 seconds
+    if body.elapsed_ms < 2000:
+        logger.warning('[anti-spam] time-trap from %s elapsed=%s', get_client_ip(request), body.elapsed_ms)
+        raise HTTPException(status_code=400, detail='Envío demasiado rápido, intenta de nuevo.')
+
+    # 3) Captcha
+    try:
+        payload = jwt.decode(body.captcha_token, JWT_SECRET, algorithms=[JWT_ALG])
+        if int(payload.get('a', -1)) != int(body.captcha_answer):
+            raise HTTPException(status_code=400, detail='Captcha incorrecto')
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=400, detail='Captcha expirado o inválido')
+
+    # 4) Rate limit
+    ip = get_client_ip(request)
+    if not rate_limit_check(ip):
+        raise HTTPException(status_code=429, detail='Demasiados mensajes. Intenta más tarde.')
+
+    # 5) Store + send
+    doc = {
+        '_id': str(uuid.uuid4()),
+        'name': body.name.strip(),
+        'email': body.email.lower(),
+        'subject': body.subject.strip(),
+        'message': body.message.strip(),
+        'ip': ip,
+        'user_agent': request.headers.get('user-agent', ''),
+        'created_at': datetime.now(timezone.utc).isoformat(),
+        'email_sent': False,
+        'email_status': 'pending',
+        'read': False,
+    }
+    await db.contact_messages.insert_one(doc)
+    await log_activity('contact', f"Mensaje de {body.name} ({body.email}): {body.subject[:40]}")
+
+    cfg = await get_smtp_config()
+    bg.add_task(send_contact_email_bg, cfg, doc)
+
+    return {'ok': True, 'message': 'Mensaje recibido. Te responderemos pronto.', 'mock': not cfg['configured']}
+
+
 # ===== Auth =====
 @api.post('/auth/register', response_model=TokenOut)
 async def register(body: RegisterIn):
@@ -546,6 +745,113 @@ async def actividad(_=Depends(require_admin)):
     items = await db.activity.find().sort('timestamp', -1).to_list(50)
     return [ActivityItem(id=i['_id'], type=i['type'], message=i['message'],
                          pin_code=i.get('pin_code'), timestamp=i['timestamp']) for i in items]
+
+
+# ===== Admin: SMTP settings =====
+class SmtpSettingsIn(BaseModel):
+    host: str = Field(default='smtp.gmail.com')
+    port: int = Field(default=587, ge=1, le=65535)
+    user: str
+    password: Optional[str] = None  # opcional para no sobrescribir si está vacío
+    from_email: str
+    to_email: EmailStr
+    enabled: bool = True
+
+
+class SmtpSettingsOut(BaseModel):
+    host: str
+    port: int
+    user: str
+    password_set: bool
+    from_email: str
+    to_email: str
+    enabled: bool
+    configured: bool
+
+
+@api.get('/admin/settings/smtp', response_model=SmtpSettingsOut)
+async def get_settings_smtp(_=Depends(require_admin)):
+    doc = await db.settings.find_one({'_id': 'smtp'}) or {}
+    user = doc.get('user') or SMTP_USER or ''
+    pwd_set = bool(doc.get('password') or SMTP_PASS)
+    return SmtpSettingsOut(
+        host=doc.get('host') or SMTP_HOST,
+        port=int(doc.get('port') or SMTP_PORT),
+        user=user,
+        password_set=pwd_set,
+        from_email=doc.get('from_email') or user or SMTP_FROM,
+        to_email=doc.get('to_email') or SOPORTE_EMAIL,
+        enabled=bool(doc.get('enabled', True)),
+        configured=bool(user and pwd_set),
+    )
+
+
+@api.put('/admin/settings/smtp', response_model=SmtpSettingsOut)
+async def update_settings_smtp(body: SmtpSettingsIn, _=Depends(require_admin)):
+    update = {
+        'host': body.host.strip(),
+        'port': body.port,
+        'user': body.user.strip(),
+        'from_email': body.from_email.strip(),
+        'to_email': body.to_email.lower(),
+        'enabled': body.enabled,
+        'updated_at': datetime.now(timezone.utc).isoformat(),
+    }
+    # Solo actualiza password si se envió uno nuevo
+    if body.password and body.password.strip():
+        update['password'] = body.password.strip()
+    await db.settings.update_one({'_id': 'smtp'}, {'$set': update}, upsert=True)
+    await log_activity('settings', f'SMTP actualizado: {body.user}')
+    return await get_settings_smtp()
+
+
+@api.post('/admin/settings/smtp/test')
+async def test_smtp(_=Depends(require_admin)):
+    cfg = await get_smtp_config()
+    if not cfg['configured']:
+        raise HTTPException(status_code=400, detail='SMTP no configurado')
+    html = f"""
+    <div style='font-family:Arial,sans-serif;padding:24px;background:#f8fafc'>
+      <div style='background:#0f172a;color:#fbbf24;padding:16px;border-radius:8px'>
+        <h2>✅ Test SMTP exitoso · MicrolinkVPN</h2>
+      </div>
+      <p style='color:#334155'>Si recibes este mensaje, la configuración SMTP funciona correctamente.</p>
+      <p style='color:#94a3b8;font-size:12px'>Servidor: {cfg['host']}:{cfg['port']} · Usuario: {cfg['user']}</p>
+    </div>
+    """
+    ok, info = send_smtp_sync(cfg, cfg['to_email'], '[MicrolinkVPN] Test SMTP', html)
+    if not ok:
+        raise HTTPException(status_code=500, detail=f'Falló: {info}')
+    return {'ok': True, 'message': f'Email de prueba enviado a {cfg["to_email"]}'}
+
+
+@api.get('/admin/mensajes')
+async def admin_mensajes(_=Depends(require_admin)):
+    docs = await db.contact_messages.find().sort('created_at', -1).to_list(200)
+    return [{
+        'id': d['_id'],
+        'name': d['name'],
+        'email': d['email'],
+        'subject': d['subject'],
+        'message': d['message'],
+        'ip': d.get('ip'),
+        'created_at': d['created_at'],
+        'email_sent': d.get('email_sent', False),
+        'email_status': d.get('email_status', 'pending'),
+        'read': d.get('read', False),
+    } for d in docs]
+
+
+@api.post('/admin/mensajes/{msg_id}/read')
+async def mark_message_read(msg_id: str, _=Depends(require_admin)):
+    await db.contact_messages.update_one({'_id': msg_id}, {'$set': {'read': True}})
+    return {'ok': True}
+
+
+@api.delete('/admin/mensajes/{msg_id}')
+async def delete_message(msg_id: str, _=Depends(require_admin)):
+    await db.contact_messages.delete_one({'_id': msg_id})
+    return {'ok': True}
 
 
 # ===== App setup =====

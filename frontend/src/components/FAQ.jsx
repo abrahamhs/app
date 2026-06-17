@@ -51,7 +51,7 @@ export default function FAQ() {
 
         <div className="mt-10 text-center">
           <p className="text-sm text-slate-600">
-            ¿Más preguntas? Escríbenos a <a href="mailto:soporte@microlinkvpn.com" className="text-amber-600 font-semibold hover:text-amber-700">soporte@microlinkvpn.com</a> · Soporte 365 días.
+            ¿Más preguntas? <a href="/contacto" className="text-amber-600 font-semibold hover:text-amber-700">Escríbenos por el formulario de contacto</a> · Soporte 365 días.
           </p>
         </div>
       </div>

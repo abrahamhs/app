@@ -20,6 +20,7 @@ import FAQJsonLd from './components/FAQJsonLd';
 import Dashboard from './pages/Dashboard';
 import ClienteDashboard from './pages/ClienteDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import Contact from './pages/Contact';
 import { Toaster } from './components/ui/toaster';
 import { AuthProvider } from './context/AuthContext';
 
@@ -61,6 +62,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/cliente/dashboard" element={<ClienteDashboard />} />
           <Route path="/admin/admin-core" element={<AdminDashboard />} />
+          <Route path="/contacto" element={<Contact />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

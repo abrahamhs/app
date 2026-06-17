@@ -32,11 +32,18 @@ export default function Navbar() {
         </a>
 
         <ul className="hidden lg:flex items-center gap-1">
-          {navLinks.map((l) => (
-            <li key={l.href}>
-              <a href={l.href} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors">{l.label}</a>
-            </li>
-          ))}
+          {navLinks.map((l) => {
+            const isInternalRoute = l.href.startsWith('/');
+            return (
+              <li key={l.href}>
+                {isInternalRoute ? (
+                  <a href={l.href} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors">{l.label}</a>
+                ) : (
+                  <a href={l.href} className="px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors">{l.label}</a>
+                )}
+              </li>
+            );
+          })}
         </ul>
 
         <div className="hidden lg:flex items-center gap-3">

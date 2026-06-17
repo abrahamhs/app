@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield, Activity, Cpu, HardDrive, Wifi, AlertCircle, Plus, Copy, Loader2, LogOut, Radio, Server, ChevronRight } from 'lucide-react';
+import { Shield, Activity, Cpu, HardDrive, Wifi, AlertCircle, Plus, Copy, Loader2, LogOut, Radio, Server, ChevronRight, Mail, Settings, Send, CheckCircle2, Trash2, Inbox } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Switch } from '../components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { useToast } from '../hooks/use-toast';
@@ -269,6 +270,216 @@ function ActividadReciente() {
   );
 }
 
+function SmtpSettings() {
+  const [cfg, setCfg] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [form, setForm] = useState({ host: 'smtp.gmail.com', port: 587, user: '', password: '', from_email: '', to_email: 'soporte@microlinkvpn.com', enabled: true });
+  const { toast } = useToast();
+
+  const load = () => adminApi.getSmtp().then((c) => {
+    setCfg(c);
+    setForm({
+      host: c.host, port: c.port, user: c.user, password: '',
+      from_email: c.from_email, to_email: c.to_email, enabled: c.enabled,
+    });
+    setLoading(false);
+  }).catch(() => setLoading(false));
+
+  useEffect(() => { load(); }, []);
+
+  const onSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = { ...form };
+      if (!payload.password) delete payload.password;
+      await adminApi.saveSmtp(payload);
+      toast({ title: 'SMTP guardado', description: 'Configuración actualizada correctamente.' });
+      load();
+    } catch (err) {
+      toast({ title: 'Error', description: err?.response?.data?.detail || 'No se pudo guardar', variant: 'destructive' });
+    } finally { setSaving(false); }
+  };
+
+  const onTest = async () => {
+    setTesting(true);
+    try {
+      const r = await adminApi.testSmtp();
+      toast({ title: '¡Email enviado!', description: r.message });
+    } catch (err) {
+      toast({ title: 'Test falló', description: err?.response?.data?.detail || 'Error desconocido', variant: 'destructive' });
+    } finally { setTesting(false); }
+  };
+
+  return (
+    <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-slate-900 flex items-center gap-2"><Settings className="h-4 w-4 text-amber-600" /> Configuración SMTP</h3>
+          <div className="text-xs text-slate-500 mt-0.5">Para el formulario de contacto</div>
+        </div>
+        {cfg && (
+          <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider ${cfg.configured ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+            {cfg.configured ? 'CONFIGURADO' : 'PENDIENTE'}
+          </span>
+        )}
+      </div>
+      {loading ? (
+        <div className="p-6 text-center text-slate-500"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Cargando…</div>
+      ) : (
+        <form onSubmit={onSave} className="p-5 space-y-3">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="col-span-2">
+              <Label className="text-xs">Host</Label>
+              <Input value={form.host} onChange={(e) => setForm({...form, host: e.target.value})} className="mt-1 h-9 text-sm" required />
+            </div>
+            <div>
+              <Label className="text-xs">Puerto</Label>
+              <Input type="number" value={form.port} onChange={(e) => setForm({...form, port: parseInt(e.target.value, 10) || 587})} className="mt-1 h-9 text-sm" required />
+            </div>
+          </div>
+          <div>
+            <Label className="text-xs">Usuario (Gmail)</Label>
+            <Input type="email" value={form.user} onChange={(e) => setForm({...form, user: e.target.value})} placeholder="tu_email@gmail.com" className="mt-1 h-9 text-sm" required />
+          </div>
+          <div>
+            <Label className="text-xs">App Password {cfg?.password_set && <span className="text-emerald-600 font-normal">(ya guardado, deja vacío para no cambiar)</span>}</Label>
+            <Input type="password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} placeholder={cfg?.password_set ? '••••••••••••••••' : 'abcdefghijklmnop'} className="mt-1 h-9 text-sm font-mono" />
+          </div>
+          <div>
+            <Label className="text-xs">From (remitente visible)</Label>
+            <Input type="email" value={form.from_email} onChange={(e) => setForm({...form, from_email: e.target.value})} placeholder="noreply@microlinkvpn.com" className="mt-1 h-9 text-sm" required />
+          </div>
+          <div>
+            <Label className="text-xs">Destino (recibe los mensajes)</Label>
+            <Input type="email" value={form.to_email} onChange={(e) => setForm({...form, to_email: e.target.value})} placeholder="soporte@microlinkvpn.com" className="mt-1 h-9 text-sm" required />
+          </div>
+          <div className="flex items-center justify-between pt-1">
+            <Label className="text-xs flex items-center gap-2 cursor-pointer">
+              <Switch checked={form.enabled} onCheckedChange={(v) => setForm({...form, enabled: v})} /> SMTP habilitado
+            </Label>
+          </div>
+          <div className="flex gap-2 pt-2">
+            <Button type="submit" disabled={saving} className="flex-1 bg-slate-900 hover:bg-slate-800 text-white h-9 text-sm">
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />} Guardar
+            </Button>
+            <Button type="button" onClick={onTest} disabled={testing || !cfg?.configured} variant="outline" className="flex-1 h-9 text-sm">
+              {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" /> : <Send className="h-3.5 w-3.5 mr-1.5" />} Test
+            </Button>
+          </div>
+          {!cfg?.configured && (
+            <div className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-800">
+              <strong>Modo MOCK:</strong> los mensajes se guardan en el panel pero no se envían por email hasta configurar SMTP. Ver instrucciones en <code>/app/deploy/DEPLOY.md</code>.
+            </div>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
+
+function MensajesContacto() {
+  const [mensajes, setMensajes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(null);
+  const { toast } = useToast();
+
+  const load = () => adminApi.mensajes().then((m) => { setMensajes(m); setLoading(false); }).catch(() => setLoading(false));
+
+  useEffect(() => {
+    load();
+    const id = setInterval(load, 15000);
+    return () => clearInterval(id);
+  }, []);
+
+  const onMarkRead = async (id) => {
+    await adminApi.marcarLeido(id);
+    load();
+  };
+  const onDelete = async (id) => {
+    if (!confirm('¿Borrar este mensaje?')) return;
+    await adminApi.borrarMensaje(id);
+    setSelected(null);
+    load();
+    toast({ title: 'Mensaje borrado' });
+  };
+
+  const unread = mensajes.filter(m => !m.read).length;
+
+  return (
+    <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden">
+      <div className="flex items-center justify-between p-5 border-b border-slate-200">
+        <div>
+          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+            <Inbox className="h-4 w-4 text-amber-600" /> Mensajes de contacto
+            {unread > 0 && <span className="ml-1 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">{unread}</span>}
+          </h3>
+          <div className="text-xs text-slate-500 mt-0.5">Auto-refresh 15s · {mensajes.length} mensajes</div>
+        </div>
+        {loading && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
+      </div>
+      {mensajes.length === 0 ? (
+        <div className="p-10 text-center text-sm text-slate-500"><Mail className="h-8 w-8 mx-auto text-slate-300 mb-2" />Sin mensajes todavía.</div>
+      ) : (
+        <div className="max-h-96 overflow-auto divide-y divide-slate-100">
+          {mensajes.map((m) => (
+            <div key={m.id} className={`p-4 hover:bg-slate-50 cursor-pointer transition-colors ${!m.read ? 'bg-amber-50/40' : ''}`} onClick={() => { setSelected(m); if (!m.read) onMarkRead(m.id); }}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    {!m.read && <span className="h-2 w-2 rounded-full bg-rose-500 flex-shrink-0" />}
+                    <div className="font-semibold text-slate-900 text-sm truncate">{m.name}</div>
+                    <div className="text-xs text-slate-500 truncate">{m.email}</div>
+                  </div>
+                  <div className="mt-1 text-sm text-slate-700 truncate">{m.subject}</div>
+                  <div className="mt-1 text-xs text-slate-500 truncate">{m.message}</div>
+                </div>
+                <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                  <div className="text-[10px] text-slate-400">{new Date(m.created_at).toLocaleString('es-VE', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider ${m.email_sent ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+                    {m.email_sent ? 'ENVIADO' : m.email_status === 'pending' ? 'PENDIENTE' : 'NO ENVIADO'}
+                  </span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-left">{selected?.subject}</DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-3 mt-2">
+              <div className="text-sm">
+                <span className="text-slate-500">De:</span> <strong>{selected.name}</strong> &lt;{selected.email}&gt;
+              </div>
+              <div className="text-xs text-slate-500">
+                {new Date(selected.created_at).toLocaleString('es-VE', { dateStyle: 'long', timeStyle: 'short' })} · IP: {selected.ip || 'n/a'}
+              </div>
+              <div className="rounded-lg bg-slate-50 p-4 text-sm text-slate-800 whitespace-pre-wrap border border-slate-200">{selected.message}</div>
+              <div className="flex gap-2 pt-2">
+                <a href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(selected.subject)}`} className="flex-1">
+                  <Button className="w-full bg-slate-900 hover:bg-slate-800 text-white"><Send className="h-4 w-4 mr-1.5" /> Responder</Button>
+                </a>
+                <Button variant="outline" onClick={() => onDelete(selected.id)} className="text-rose-600 hover:bg-rose-50 hover:text-rose-700">
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+
+
 function AdminLoginModal({ open, onClose }) {
   const [email, setEmail] = useState('admin@microlinkvpn.com');
   const [password, setPassword] = useState('admin123');
@@ -390,9 +601,11 @@ export default function AdminDashboard() {
             <div className="lg:col-span-2 space-y-5">
               <RadarConexiones />
               <GeneradorPines />
+              <MensajesContacto />
             </div>
             <div className="space-y-5">
               <TelemetriaPanel data={telemetria} />
+              <SmtpSettings />
               <ActividadReciente />
             </div>
           </div>

@@ -34,12 +34,23 @@ export const pinesApi = {
   sesiones: (pin) => apiClient.get(`/pines/${encodeURIComponent(pin)}/sesiones`).then(r => r.data),
 };
 
+export const contactApi = {
+  getCaptcha: () => apiClient.get('/contact/captcha').then(r => r.data),
+  submit: (data) => apiClient.post('/contact', data).then(r => r.data),
+};
+
 export const adminApi = {
   pines: () => apiClient.get('/admin/pines').then(r => r.data),
   generarPines: (plan_id, count) => apiClient.post('/admin/pines/generar', { plan_id, count }).then(r => r.data),
   conexiones: () => apiClient.get('/conexiones').then(r => r.data),
   telemetria: () => apiClient.get('/admin/telemetria').then(r => r.data),
   actividad: () => apiClient.get('/admin/actividad').then(r => r.data),
+  getSmtp: () => apiClient.get('/admin/settings/smtp').then(r => r.data),
+  saveSmtp: (data) => apiClient.put('/admin/settings/smtp', data).then(r => r.data),
+  testSmtp: () => apiClient.post('/admin/settings/smtp/test').then(r => r.data),
+  mensajes: () => apiClient.get('/admin/mensajes').then(r => r.data),
+  marcarLeido: (id) => apiClient.post(`/admin/mensajes/${id}/read`).then(r => r.data),
+  borrarMensaje: (id) => apiClient.delete(`/admin/mensajes/${id}`).then(r => r.data),
 };
 
 // OpenVPN profile template (mock)

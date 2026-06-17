@@ -43,16 +43,16 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li><a href="#" className="hover:text-amber-400 transition-colors">Sobre nosotros</a></li>
               <li><a href="#testimonios" className="hover:text-amber-400 transition-colors">Testimonios</a></li>
-              <li><a href="#" className="hover:text-amber-400 transition-colors">Blog</a></li>
-              <li><a href="#" className="hover:text-amber-400 transition-colors">Contacto</a></li>
+              <li><a href="#faq" className="hover:text-amber-400 transition-colors">FAQ</a></li>
+              <li><a href="/contacto" className="hover:text-amber-400 transition-colors">Contacto</a></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-white font-semibold text-sm tracking-wide">Soporte</h4>
             <ul className="mt-4 space-y-2.5 text-sm">
-              <li><a href="#" className="hover:text-amber-400 transition-colors">Centro de ayuda</a></li>
-              <li><a href="#" className="hover:text-amber-400 transition-colors">Garantía 15 días</a></li>
+              <li><a href="/contacto" className="hover:text-amber-400 transition-colors">Formulario de contacto</a></li>
+              <li><a href="/cliente/dashboard" className="hover:text-amber-400 transition-colors">Panel cliente (PIN)</a></li>
               <li><a href="#" className="hover:text-amber-400 transition-colors">Términos</a></li>
               <li><a href="#" className="hover:text-amber-400 transition-colors">Privacidad</a></li>
             </ul>
